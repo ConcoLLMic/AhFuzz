@@ -803,7 +803,7 @@ class InstrumentationAgent:
         assert _success
         comment_token = get_comment_token(source_language)
         instrumented_code += (
-            f"{comment_token} {TOTAL_COST_FORMAT.format((instr_usage.cost+split_usage.cost))}\n"
+            f"{comment_token} {TOTAL_COST_FORMAT.format(instr_usage.cost+split_usage.cost)}\n"
             f"{comment_token} {SPLIT_COST_FORMAT_WITH_CHUNKS.format(split_usage.cost, split_usage.input_tokens, split_usage.output_tokens, split_usage.cache_read_tokens, split_usage.cache_write_tokens, chunks)}\n"
             f"{comment_token} {INSTRUMENTED_COST_FORMAT.format(instr_usage.cost, instr_usage.input_tokens, instr_usage.output_tokens, instr_usage.cache_read_tokens, instr_usage.cache_write_tokens)}\n"
         )

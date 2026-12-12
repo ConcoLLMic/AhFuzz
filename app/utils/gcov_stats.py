@@ -126,7 +126,7 @@ def collect_gcov_stats(
             "--rc",
             "branch_coverage=1",  # Updated from deprecated lcov_branch_coverage
             "--ignore-errors",
-            "source,mismatch,gcov,inconsistent", # Ignore: missing source files, exception tag mismatch (lcov 2.x issue with C++ STL), gcov warnings, line/branch inconsistencies (llvm-cov gcov on macOS)
+            "source,mismatch,gcov,inconsistent",  # Ignore: missing source files, exception tag mismatch (lcov 2.x issue with C++ STL), gcov warnings, line/branch inconsistencies (llvm-cov gcov on macOS)
             "--quiet",
         ]
         if snapshot_dir != project_dir:
