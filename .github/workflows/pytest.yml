@@ -1,0 +1,61 @@
+name: pytest
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: checkout code
+        uses: actions/checkout@v4
+
+      - name: setup python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+          cache: 'pip'
+
+      - name: install gcc
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc
+
+      - name: install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -r requirements-dev.txt
+
+      - name: run tests
+        run: |
+          pytest tests/ -v
+        if: '!cancelled()'
+
+      - name: check for leftover files
+        run: |
+          # Check if tests left any untracked files (excluding expected ones)
+          NEW_FILES=$(git status --porcelain | grep '^??' | grep -v '__pycache__' | grep -v '.pytest_cache' || true)
+          if [ -n "$NEW_FILES" ]; then
+            echo "ERROR: Tests left behind untracked files:"
+            echo "$NEW_FILES"
+            exit 1
+          fi
+          echo "No leftover files found."
+        if: '!cancelled()'
+
+      - name: upload test report
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            .pytest_cache/
+            pytest-report.xml
+          retention-days: 7
+        if: always() 

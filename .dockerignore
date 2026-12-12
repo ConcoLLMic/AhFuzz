@@ -1,0 +1,36 @@
+# Never copy secrets into images
+.env
+.env.*
+
+# Ignore all results directories
+**/results/
+**/output/
+
+# Git
+.git/
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.temp
+
+# Build artifacts
+*.o
+*.a
+*.so
+
+# Experiment outputs
+experiments/all_experiment_csv/

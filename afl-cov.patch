@@ -1,0 +1,108 @@
+--- a/afl-cov
++++ b/afl-cov
+@@ -130,6 +130,9 @@
+         b"pos": {},
+     }  # type: CovDictType
+ 
++    # flag to track if we've initialized cov from lcov_base
++    cov_initialized_from_base = False
++
+     while True:
+ 
+         new_files = []
+@@ -138,6 +141,22 @@
+             rv = False
+             break
+ 
++        # Initialize cov dictionary from lcov_base if it exists (only once)
++        # This allows afl-cov to use existing .gcda coverage as baseline
++        if not cov_initialized_from_base and "lcov_base" in cov_paths:
++            if os.path.exists(cov_paths["lcov_base"]):
++                initial_cov = extract_coverage(
++                    cov_paths["lcov_base"], cov_paths["log_file"], cargs
++                )
++                if initial_cov:
++                    cov = initial_cov
++                    logr(
++                        b"[+] Initialized coverage baseline from existing .gcda files",
++                        cov_paths["log_file"],
++                        cargs,
++                    )
++            cov_initialized_from_base = True
++
+         dir_ctr = 0
+         last_dir = False
+ 
+@@ -176,6 +195,14 @@
+                 if f_ctr == len(new_files):
+                     last_file = True
+ 
++                # Skip files with id < afl_queue_id_start
++                if cargs.afl_queue_id_start:
++                    try:
++                        file_id = int(os.path.basename(f).split(",")[0].split(":")[1])
++                        if file_id < cargs.afl_queue_id_start:
++                            continue
++                    except Exception:
++                        pass
+ 
+                 if cargs.afl_file:
+                     try:
+@@ -975,7 +1002,7 @@
+     if cargs.overwrite:
+         mkdirs(cov_paths, cargs)
+     else:
+-        if is_dir(cov_paths["top_dir"]):
++        if is_dir(cov_paths["top_dir"]) and not cargs.disable_coverage_init:
+             if not cargs.func_search and not cargs.line_search:
+                 print(
+                     "[*] Existing coverage dir %s found, use --overwrite to "
+@@ -987,7 +1014,7 @@
+ 
+     write_status("%s/afl-cov-status" % cov_paths["top_dir"])
+ 
+-    if not cargs.disable_coverage_init and cargs.coverage_cmd:
++    if cargs.coverage_cmd:
+ 
+         lcov_opts = ""
+         if cargs.enable_branch_coverage:
+@@ -995,24 +1022,11 @@
+         if cargs.clang:
+             lcov_opts += " --gcov-tool afl-clang-cov.sh"
+ 
+-        # reset code coverage counters - this is done only once as
+-        # afl-cov is spinning up even if AFL is running in parallel mode
+-        run_cmd(
+-            cargs.lcov_path
+-            + lcov_opts
+-            + " --no-checksum --zerocounters --directory "
+-            + cargs.code_dir,
+-            cov_paths["log_file"],
+-            cargs,
+-            LOG_ERRORS,
+-            False,
+-            "",
+-        )
+-
++        # capture current coverage from *existing* .gcda files as baseline
+         run_cmd(
+             cargs.lcov_path
+             + lcov_opts
+-            + " --no-checksum --capture --initial"
++            + " --no-checksum --capture"
+             + " --directory "
+             + cargs.code_dir
+             + " --output-file "
+@@ -1499,6 +1513,12 @@
+         default=0,
+     )
+     p.add_argument(
++        "--afl-queue-id-start",
++        type=int,
++        help="Start processing from this queue id (skip earlier ids)",
++        default=0,
++    )
++    p.add_argument(
+         "--ignore-core-pattern",
+         action="store_true",
+         help="Ignore the /proc/sys/kernel/core_pattern setting in --live mode",

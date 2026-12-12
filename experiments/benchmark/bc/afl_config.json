@@ -1,0 +1,10 @@
+{
+    "afl_fuzz_command": "afl-fuzz",
+    "afl_cov_command": "afl-cov",
+    "afl_root": "/bc-aflplusplus",
+    "afl_env_vars": {
+        "AFL_SKIP_CPUFREQ": "1",
+        "AFL_I_DONT_CARE_ABOUT_MISSING_CRASHES": "1",
+        "AFL_AUTORESUME": "1"
+    }
+}

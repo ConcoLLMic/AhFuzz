@@ -1,0 +1,33 @@
+{
+  "typeCheckingMode": "basic",
+  "pythonVersion": "3.10",
+  // ========================================
+  // Runtime errors that are critical (error level)
+  // ========================================
+  "reportCallIssue": "error", // Function call parameter errors
+  "reportOptionalMemberAccess": "none", // obj.attr when obj may be None
+  "reportOptionalSubscript": "none", // obj[0] when obj may be None  
+  "reportOptionalCall": "none", // func() when func may be None
+  "reportPossiblyUnboundVariable": "none", // Using possibly undefined variables
+  "reportAttributeAccessIssue": "none", // Accessing non-existent attributes
+  "reportOperatorIssue": "none", // Unsupported operators
+  // ========================================
+  // Runtime errors that are not critical (warning level)
+  // ========================================
+  "reportOptionalOperand": "none", // Performing operations on None
+  "reportIndexIssue": "none", // Index operation type errors
+  // ========================================
+  // Type issues that are not critical
+  // ========================================
+  "reportArgumentType": "none",
+  "reportMissingImports": "none",
+  "reportMissingTypeStubs": "none",
+  "reportUnknownParameterType": "none",
+  "reportUnknownArgumentType": "none",
+  "reportUnknownMemberType": "none",
+  "reportUnknownVariableType": "none",
+  "reportReturnType": "none",
+  "reportAssignmentType": "none",
+  "reportGeneralTypeIssues": "none",
+  "reportInvalidTypeForm": "none"
+}
